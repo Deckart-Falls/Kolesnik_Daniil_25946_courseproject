@@ -1,4 +1,6 @@
 #include "menuitem.h"
+#include <algorithm>
+#include <cctype>
 #include <cstdint>
 #include <string>
 #include <stdexcept>
@@ -9,6 +11,10 @@ MenuItem::MenuItem(std::uint64_t itemId,std::string itemName,
     : id(itemId), name(),
     priceKopecks(0), available(itemAvailable)
 {
+    if (itemId == 0) {
+        throw std::invalid_argument("ID должен быть больше нуля");
+    }
+
     rename(itemName);
     setPriceKopecks(itemPrice);
 }
@@ -38,8 +44,12 @@ bool MenuItem::isAvailable() const
 // Сеттеры
 void MenuItem::rename(std::string newName)
 {
-    if (newName.empty()) {
-        throw std::invalid_argument("Название не должно быть пустым");
+    const bool blank = std::all_of(newName.begin(), newName.end(),
+                                   [](unsigned char ch) {
+                                       return std::isspace(ch) != 0;
+                                   });
+    if (blank) {
+        throw std::invalid_argument("Название не должно быть пустым или состоять из пробелов");
     }
 
     name = newName;

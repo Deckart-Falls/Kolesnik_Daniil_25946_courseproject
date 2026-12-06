@@ -16,6 +16,7 @@ qt_add_executable(cafe-orders
     src/core/menuitem.h src/core/menuitem.cpp
     src/core/dish.h src/core/dish.cpp
     src/core/drink.h src/core/drink.cpp
+    src/core/menu.h src/core/menu.cpp
 
 )
 
@@ -44,6 +45,16 @@ target_include_directories(core-check PRIVATE src/core)
 add_executable(sqlite-check tests/sqlite_check.cpp)
 target_link_libraries(sqlite-check PRIVATE Qt6::Sql)
 
+add_executable(menu-check
+    tests/menu_check.cpp
+    src/core/menu.h src/core/menu.cpp
+    src/core/menuitem.h src/core/menuitem.cpp
+    src/core/dish.h src/core/dish.cpp
+    src/core/drink.h src/core/drink.cpp
+)
+target_include_directories(menu-check PRIVATE src/core)
+
 enable_testing()
 add_test(NAME core-check COMMAND core-check)
 add_test(NAME sqlite-check COMMAND sqlite-check)
+add_test(NAME menu-check COMMAND menu-check)

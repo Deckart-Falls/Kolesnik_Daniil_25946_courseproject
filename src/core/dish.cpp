@@ -15,6 +15,16 @@ int Dish::getWeightGrams() const
     return weightGrams;
 }
 
+std::string Dish::getPortionDescription() const
+{
+    return std::to_string(weightGrams) + " г";
+}
+
+MenuItemKind Dish::getKind() const
+{
+    return MenuItemKind::Dish;
+}
+
 void Dish::setWeightGrams(int newWeightGrams)
 {
     if (newWeightGrams <= 0) {

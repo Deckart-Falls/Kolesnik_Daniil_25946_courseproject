@@ -22,6 +22,17 @@ bool Drink::isHot() const
     return hot;
 }
 
+std::string Drink::getPortionDescription() const
+{
+    return std::to_string(volumeMl) + " мл, "
+           + (hot ? "горячий" : "холодный");
+}
+
+MenuItemKind Drink::getKind() const
+{
+    return MenuItemKind::Drink;
+}
+
 void Drink::setVolumeMl(int newVolumeMl)
 {
     if (newVolumeMl <= 0) {

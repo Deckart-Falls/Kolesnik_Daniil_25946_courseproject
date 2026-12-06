@@ -3,6 +3,12 @@
 #include <cstdint>
 #include <string>
 
+enum class MenuItemKind
+{
+    Dish,
+    Drink
+};
+
 class MenuItem // объект в меню
 {
     // Поля
@@ -24,6 +30,10 @@ public:
     std::string getName() const;
     std::int64_t getPriceKopecks() const;
     bool isAvailable() const;
+
+    // Каждый наследник описывает свою порцию и тип позиции.
+    virtual std::string getPortionDescription() const = 0;
+    virtual MenuItemKind getKind() const = 0;
 
     // сеттеры
     void rename(std::string);

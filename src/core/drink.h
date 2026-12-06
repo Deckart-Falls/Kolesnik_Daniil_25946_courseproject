@@ -10,6 +10,8 @@ public:
 
     int getVolumeMl() const;
     bool isHot() const;
+    std::string getPortionDescription() const override;
+    MenuItemKind getKind() const override;
 
     void setVolumeMl(int newVolumeMl);
     void setHot(bool newHot);
