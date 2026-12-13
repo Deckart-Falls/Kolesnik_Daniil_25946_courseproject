@@ -1,0 +1,58 @@
+/**
+\mainpage Учёт заказов в кафе
+
+\section architecture Структура кода
+
+- \ref MenuItem - общая позиция меню, \ref Dish и \ref Drink - её наследники.
+- \ref Menu - каталог с владением позициями через std::unique_ptr.
+- \ref OrderItem - снимок строки заказа, \ref Order - состав, статусы и оплата.
+- \ref Discount - интерфейс стратегии, \ref PercentageDiscount и \ref FixedDiscount - способы расчёта скидки.
+- \ref Receipt - независимый снимок чека и его текстовое представление.
+- \ref CafeService - модель кафе в памяти и выдача идентификаторов.
+- \ref DatabaseStorage - сохранение модели в SQLite и её восстановление.
+- \ref MainWindow - графический интерфейс Qt Widgets.
+
+\section contracts Правила модели
+
+Деньги хранятся в целых копейках. Масса и объём относятся к одной порции.
+Строка заказа копирует название, порцию и цену, поэтому изменения каталога
+не меняют историю. Совпадающие снимки объединяются увеличением количества.
+
+Заказ проходит состояния Created, Preparing, Ready и Served.
+Отмена разрешена из Created. Состав и скидка редактируются только в Created.
+Оплата отмечается отдельно после выдачи, затем разрешено создание чека.
+
+\section sample Пример работы ядра
+
+\code{.cpp}
+#include "cafeservice.h"
+#include "percentagediscount.h"
+#include <memory>
+
+CafeService cafe;
+const auto dishId = cafe.createDish("Салат", 32000, true, 250);
+const auto orderId = cafe.createOrder(3);
+cafe.addItemToOrder(orderId, dishId, 2);
+auto* order = cafe.findOrder(orderId);
+order->setDiscount(std::make_unique<PercentageDiscount>(10));
+order->startPreparing();
+order->markReady();
+order->markServed();
+order->markPaid();
+const auto text = cafe.createReceipt(orderId).toText();
+\endcode
+
+\section navigation Как читать документацию
+
+Откройте список классов, выберите класс и перейдите к подробному описанию метода.
+Параметры, возвращаемые значения и предметные исключения описаны отдельно.
+Закрытые поля включены для изучения реализации, но менять их следует через методы.
+Обычные пояснения внутри функций сохранены в исходных файлах C++.
+
+Перечисленные исключения описывают проверки модели и ошибки хранения.
+Операции стандартной библиотеки, выделяющие память, дополнительно могут
+завершаться исключением std::bad_alloc.
+
+Эта документация описывает API. Результаты тестов и покрытие кода находятся
+отдельно в папке docs/testing и создаются скриптом scripts/coverage.ps1.
+*/

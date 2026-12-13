@@ -1,0 +1,7 @@
+<!-- SQL-схема включается в ресурсы приложения при сборке, отдельный файл рядом с exe не требуется. -->
+<RCC>
+    <!-- Префикс и имя файла образуют путь :/database/schema.sql для QFile. -->
+    <qresource prefix="/database">
+        <file>schema.sql</file>
+    </qresource>
+</RCC>

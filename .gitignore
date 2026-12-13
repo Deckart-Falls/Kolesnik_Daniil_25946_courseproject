@@ -1,4 +1,6 @@
-# Build outputs
+# Результаты сборки и автоматически загруженные зависимости
+# HTML API создаётся Doxygen локально из заголовков и Doxyfile.
+/docs/api/
 build/
 build-*/
 cmake-build-*/
@@ -8,7 +10,8 @@ CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
 CTestTestfile.cmake
-Testing/
+# Игнорируем служебные результаты CTest только в корне, сохраняя docs/testing в репозитории.
+/Testing/
 install_manifest.txt
 compile_commands.json
 _deps/
@@ -20,7 +23,7 @@ _deps/
 *.lib
 *.pdb
 
-# Local Qt Creator and machine-specific settings
+# Локальные настройки Qt Creator, IDE и конкретного компьютера
 /.qtcreator/
 /.qt/
 /.qtc_clangd/
@@ -30,7 +33,7 @@ _deps/
 *.user
 *.user.*
 
-# Runtime SQLite databases and their sidecar files
+# Рабочие базы SQLite, служебные файлы базы и экспортированные чеки
 /runtime/
 /receipts/
 *.db
@@ -41,7 +44,7 @@ _deps/
 *.sqlite3-*
 *.log
 
-# Office temporary files and Windows metadata
+# Временные файлы Office и метаданные Windows
 ~$*
 Thumbs.db
 Desktop.ini

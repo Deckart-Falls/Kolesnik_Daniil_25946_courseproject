@@ -1,3 +1,4 @@
+# Git распознаёт текст автоматически, а для исходников сохраняет единые переводы строк LF.
 * text=auto
 *.cpp text eol=lf
 *.h text eol=lf
@@ -7,6 +8,7 @@
 *.qrc text eol=lf
 *.ui text eol=lf
 CMakeLists.txt text eol=lf
+# Изображения и шрифты являются двоичными файлами: преобразование строк для них запрещено.
 *.png binary
 *.jpg binary
 *.ttf binary

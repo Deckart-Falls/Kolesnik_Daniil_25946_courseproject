@@ -1,57 +1,61 @@
-#include <QCoreApplication>
+#include <gtest/gtest.h>
 #include <QSqlDatabase>
 #include <QSqlError>
 #include <QSqlQuery>
+#include <QUuid>
 #include <QVariant>
 
-#include <iostream>
+namespace {
 
-int main(int argc, char* argv[])
+class SqliteTest : public ::testing::Test
 {
-    QCoreApplication application(argc, argv);
-
-    auto database = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"));
-    database.setDatabaseName(QStringLiteral(":memory:"));
-
-    if (!database.open()) {
-        std::cerr << database.lastError().text().toStdString() << '\n';
-        return 1;
-    }
-
-    QSqlQuery query(database);
-    if (!query.exec(QStringLiteral(
+protected:
+    QString connectionName;
+    QSqlDatabase database;
+    void SetUp() override
+    {
+        connectionName = QUuid::createUuid().toString();
+        database = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), connectionName);
+        database.setDatabaseName(QStringLiteral(":memory:"));
+        ASSERT_TRUE(database.open()) << database.lastError().text().toStdString();
+        QSqlQuery query(database);
+        ASSERT_TRUE(query.exec(QStringLiteral(
             "CREATE TABLE check_items (id INTEGER PRIMARY KEY, "
-            "name TEXT NOT NULL, price_kopecks INTEGER NOT NULL)"))) {
-        std::cerr << query.lastError().text().toStdString() << '\n';
-        return 1;
+            "name TEXT NOT NULL, price_kopecks INTEGER NOT NULL)")))
+            << query.lastError().text().toStdString();
     }
+    void TearDown() override
+    {
+        database.close();
+        database = QSqlDatabase();
+        QSqlDatabase::removeDatabase(connectionName);
+        EXPECT_FALSE(QSqlDatabase::contains(connectionName));
+    }
+};
 
-    if (!query.prepare(QStringLiteral(
-            "INSERT INTO check_items (name, price_kopecks) VALUES (?, ?)"))) {
-        std::cerr << query.lastError().text().toStdString() << '\n';
-        return 1;
-    }
+TEST_F(SqliteTest, RoundTrip)
+{
+    QSqlQuery query(database);
+    ASSERT_TRUE(query.prepare(QStringLiteral(
+        "INSERT INTO check_items (name, price_kopecks) VALUES (?, ?)")));
     query.addBindValue(QStringLiteral("Салат"));
     query.addBindValue(QVariant::fromValue<qlonglong>(32000));
-
-    if (!query.exec()) {
-        std::cerr << query.lastError().text().toStdString() << '\n';
-        return 1;
-    }
-
-    if (!query.exec(QStringLiteral("SELECT name, price_kopecks FROM check_items"))
-        || !query.next()) {
-        std::cerr << "SQLite read failed: "
-                  << query.lastError().text().toStdString() << '\n';
-        return 1;
-    }
-
-    if (query.value(0).toString() != QStringLiteral("Салат")
-        || query.value(1).toLongLong() != 32000 || query.next()) {
-        std::cerr << "SQLite round-trip values do not match\n";
-        return 1;
-    }
-
-    std::cout << "SQLite driver, insert and select: OK\n";
-    return 0;
+    ASSERT_TRUE(query.exec()) << query.lastError().text().toStdString();
+    ASSERT_TRUE(query.exec(QStringLiteral("SELECT name, price_kopecks FROM check_items")));
+    ASSERT_TRUE(query.next());
+    EXPECT_EQ(query.value(0).toString(), QStringLiteral("Салат"));
+    EXPECT_EQ(query.value(1).toLongLong(), 32000);
+    EXPECT_FALSE(query.next());
 }
+
+TEST_F(SqliteTest, DuplicateIdIsRejected)
+{
+    QSqlQuery query(database);
+    ASSERT_TRUE(query.exec(QStringLiteral("INSERT INTO check_items VALUES (1, 'Tea', 15000)")));
+    EXPECT_FALSE(query.exec(QStringLiteral("INSERT INTO check_items VALUES (1, 'Coffee', 18000)")));
+    ASSERT_TRUE(query.exec(QStringLiteral("SELECT COUNT(*) FROM check_items")));
+    ASSERT_TRUE(query.next());
+    EXPECT_EQ(query.value(0).toInt(), 1);
+}
+
+} // namespace
